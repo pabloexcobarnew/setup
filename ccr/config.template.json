@@ -1,0 +1,26 @@
+{
+  "_comment": "CCR config — used ONLY when shell function `claude-budget` is invoked. Normal `claude` does NOT activate CCR.",
+  "_cost": "Qwen3 Coder: ~$0.3/1M input + $1.5/1M output. DeepSeek V3: ~$0.14/1M input. $5 credit = thousands of budget sessions.",
+
+  "Providers": [
+    {
+      "name": "openrouter",
+      "api_base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "api_key": "OPENROUTER_API_KEY_PLACEHOLDER",
+      "models": [
+        "qwen/qwen3-coder",
+        "deepseek/deepseek-chat-v3-0324",
+        "z-ai/glm-4.5-air"
+      ]
+    }
+  ],
+
+  "Router": {
+    "default":     "openrouter,qwen/qwen3-coder",
+    "background":  "openrouter,qwen/qwen3-coder",
+    "think":       "openrouter,z-ai/glm-4.5-air",
+    "longContext": "openrouter,deepseek/deepseek-chat-v3-0324",
+
+    "longContextThreshold": 180000
+  }
+}

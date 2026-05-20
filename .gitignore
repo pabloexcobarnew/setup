@@ -1,0 +1,16 @@
+# Never commit real API keys — use config.template.json
+ccr/config.json
+
+# Claude Code internal state — machine-specific
+*.jsonl
+*.json.backup.*
+cache/
+paste-cache/
+shell-snapshots/
+file-history/
+sessions/
+projects/
+backups/
+.credentials.json
+.last-cleanup
+statusline-command.sh
