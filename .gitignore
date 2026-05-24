@@ -2,6 +2,7 @@
 ccr/config.json
 
 # Claude Code internal state — machine-specific
+.claude/
 *.jsonl
 *.json.backup.*
 cache/

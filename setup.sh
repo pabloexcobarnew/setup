@@ -42,6 +42,7 @@ info "Checking prerequisites..."
 command -v node >/dev/null 2>&1 || error "Node.js not found. Install it first: https://nodejs.org (or use nvm)"
 command -v npm  >/dev/null 2>&1 || error "npm not found."
 command -v claude >/dev/null 2>&1 || error "Claude Code CLI not found. Install it first: npm install -g @anthropic-ai/claude-code"
+command -v jq >/dev/null 2>&1 || error "jq not found. Install it first: apt-get install -y jq (or brew install jq)"
 
 NODE_VER=$(node --version)
 NPM_VER=$(npm --version)
@@ -67,6 +68,26 @@ cp "$DOTFILES_DIR/claude/commands/"*.md          ~/.claude/commands/
 cp "$DOTFILES_DIR/claude/templates/"*.md         ~/.claude/templates/
 
 success "Claude config files installed"
+
+# ── 4b. Build budget-bridge MCP server ───────────────────────────────────────
+info "Building budget-bridge MCP server..."
+MCP_DIR="$DOTFILES_DIR/mcp/budget-bridge"
+( cd "$MCP_DIR" && npm install --silent && npm run build --silent ) \
+    || error "budget-bridge build failed — check $MCP_DIR"
+MCP_ENTRY="$MCP_DIR/dist/index.js"
+[[ -f "$MCP_ENTRY" ]] || error "budget-bridge build produced no dist/index.js"
+success "budget-bridge built"
+
+# ── 4c. Register MCP in ~/.claude.json ───────────────────────────────────────
+info "Registering budget-bridge in ~/.claude.json..."
+CLAUDE_JSON="$HOME/.claude.json"
+[[ -f "$CLAUDE_JSON" ]] || echo '{}' > "$CLAUDE_JSON"
+cp "$CLAUDE_JSON" "$CLAUDE_JSON.backup.$(date +%s)"
+jq --arg entry "$MCP_ENTRY" \
+   '.mcpServers = (.mcpServers // {}) | .mcpServers["budget-bridge"] = {"type":"stdio","command":"node","args":[$entry]}' \
+   "$CLAUDE_JSON" > "$CLAUDE_JSON.tmp" && mv "$CLAUDE_JSON.tmp" "$CLAUDE_JSON" \
+   || error "Failed to update ~/.claude.json"
+success "budget-bridge registered in ~/.claude.json (node $MCP_ENTRY)"
 
 # ── 5. CCR config ─────────────────────────────────────────────────────────────
 info "Creating CCR config with your API key..."
